@@ -1,0 +1,262 @@
+<!-- MAIN HYKON SOLAR APP CONTAINER -->
+<div class="app-container" [class.night-mode]="currentMode() === 'night'">
+
+  <!-- HEADER / NAVIGATION BAR -->
+  <header class="navbar">
+    <!-- Desktop Navigation Links -->
+    <nav class="nav-links">
+      <a class="nav-item" [class.active]="activeNav() === 'home'" (click)="setActiveNav('home')">Home</a>
+      <a class="nav-item" [class.active]="activeNav() === 'about'" (click)="setActiveNav('about')">About</a>
+      <a class="nav-item" [class.active]="activeNav() === 'products'" (click)="setActiveNav('products')">Products</a>
+      <a class="nav-item" [class.active]="activeNav() === 'solar-adviser'" (click)="setActiveNav('solar-adviser')">Solar
+        Adviser</a>
+      <a class="nav-item" [class.active]="activeNav() === 'contact'" (click)="setActiveNav('contact')">Contact</a>
+    </nav>
+
+    <!-- Desktop Auth Buttons -->
+    <div class="nav-auth">
+      <button class="btn-signin" (click)="openAuth('signin')">Sign In</button>
+      <button class="btn-signup" (click)="openAuth('signup')">Sign Up</button>
+    </div>
+
+    <!-- Mobile Hamburger Toggle -->
+    <button class="mobile-toggle" (click)="toggleMobileMenu()" aria-label="Toggle navigation menu">
+      <span class="material-symbols-outlined">{{ mobileMenuOpen() ? 'close' : 'menu' }}</span>
+    </button>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <div class="mobile-menu-overlay" *ngIf="mobileMenuOpen()" (click)="toggleMobileMenu()"></div>
+  <nav class="mobile-menu" *ngIf="mobileMenuOpen()">
+    <a class="mobile-nav-item" (click)="setActiveNav('home')">Home</a>
+    <a class="mobile-nav-item" (click)="setActiveNav('about')">About</a>
+    <a class="mobile-nav-item" (click)="setActiveNav('products')">Products</a>
+    <a class="mobile-nav-item" (click)="setActiveNav('solar-adviser')">Solar Adviser</a>
+    <a class="mobile-nav-item" (click)="setActiveNav('contact')">Contact</a>
+    <div class="mobile-auth-divider"></div>
+    <button class="mobile-btn-signin" (click)="openAuth('signin')">Sign In</button>
+    <button class="mobile-btn-signup" (click)="openAuth('signup')">Sign Up</button>
+  </nav>
+
+  <!-- MAIN PAGE CONTENT (Switches based on activeNav) -->
+  <main class="main-content">
+
+    <!-- 1. HOME PAGE VIEW -->
+    <section class="hero-section" *ngIf="activeNav() === 'home'">
+
+      <!-- Background Image Layers with Smooth Opacity Crossfade -->
+      <div class="hero-bg-container">
+        <div class="hero-bg-layer day-layer" [class.active]="currentMode() === 'day'">
+          <img src="/images/house-day.jpg" alt="Hykon Solar House Day View" class="hero-img" />
+        </div>
+        <div class="hero-bg-layer night-layer" [class.active]="currentMode() === 'night'">
+          <img src="/images/house-night.jpg" alt="Hykon Solar House Night View" class="hero-img" />
+        </div>
+        <!-- Soft Gradient Overlays -->
+        <div class="hero-gradient-overlay top-gradient"></div>
+        <div class="hero-gradient-overlay bottom-gradient"></div>
+      </div>
+
+      <!-- Hero Content (Contains ONLY the Ultra-Modern Compact Day/Night Toggle) -->
+      <div class="hero-content">
+
+        <!-- TRENDING COMPACT GLASS SWITCH WITH HOVER PREVIEW & CLICK LOCK -->
+        <div class="modern-toggle-box" [class.is-night]="currentMode() === 'night'" (mouseleave)="clearHover()">
+          <div class="toggle-slider-bg"></div>
+
+          <button class="mode-btn day-btn" [class.active]="currentMode() === 'day'" (mouseenter)="hoverMode('day')"
+            (click)="setMode('day')" aria-label="Switch to Day mode">
+            <span class="material-symbols-outlined mode-icon">light_mode</span>
+            <span class="mode-label">Day</span>
+          </button>
+
+          <button class="mode-btn night-btn" [class.active]="currentMode() === 'night'"
+            (mouseenter)="hoverMode('night')" (click)="setMode('night')" aria-label="Switch to Night mode">
+            <span class="material-symbols-outlined mode-icon">dark_mode</span>
+            <span class="mode-label">Night</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 2. ABOUT PAGE VIEW (Blank / Ready for user's reference image) -->
+    <section class="page-container about-page" *ngIf="activeNav() === 'about'">
+      <div class="page-placeholder">
+        <span class="material-symbols-outlined placeholder-icon">info</span>
+        <h2>About Page</h2>
+        <p>Ready for your About page content and reference image.</p>
+      </div>
+    </section>
+
+    <!-- 3. PRODUCTS PAGE VIEW (Blank) -->
+    <section class="page-container products-page" *ngIf="activeNav() === 'products'">
+      <div class="page-placeholder">
+        <span class="material-symbols-outlined placeholder-icon">solar_power</span>
+        <h2>Products Page</h2>
+        <p>Ready for your Products page content.</p>
+      </div>
+    </section>
+
+    <!-- 4. SOLAR ADVISER PAGE VIEW (Blank) -->
+    <section class="page-container adviser-page" *ngIf="activeNav() === 'solar-adviser'">
+      <div class="page-placeholder">
+        <span class="material-symbols-outlined placeholder-icon">solar_power</span>
+        <h2>Solar Adviser Page</h2>
+        <p>Ready for your Solar Adviser page content.</p>
+      </div>
+    </section>
+
+    <!-- 5. CONTACT PAGE VIEW (Blank) -->
+    <section class="page-container contact-page" *ngIf="activeNav() === 'contact'">
+      <div class="page-placeholder">
+        <span class="material-symbols-outlined placeholder-icon">mail</span>
+        <h2>Contact Page</h2>
+        <p>Ready for your Contact page content.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="nav-brand" (click)="setActiveNav('home')">
+          <div class="logo-badge">
+            <span class="material-symbols-outlined logo-icon">wb_sunny</span>
+          </div>
+          <span class="brand-name">hykon</span>
+        </div>
+        <p>Guaranteeing continuous clean energy for residential homes through smart solar innovation.</p>
+      </div>
+
+      <div class="footer-nav">
+        <h4>Navigation</h4>
+        <a (click)="setActiveNav('home')">Home</a>
+        <a (click)="setActiveNav('about')">About Us</a>
+        <a (click)="setActiveNav('products')">Products</a>
+        <a (click)="setActiveNav('solar-adviser')">Solar Adviser</a>
+        <a (click)="setActiveNav('contact')">Contact Us</a>
+      </div>
+
+      <div class="footer-nav">
+        <h4>Account</h4>
+        <a (click)="openAuth('signin')">Sign In</a>
+        <a (click)="openAuth('signup')">Sign Up</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Hykon Energy Systems Inc. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- FULL PAGE AUTH SCREEN (SINGLE BOX CARD MATCHING EXACT REFERENCE IMAGE) -->
+  <div class="auth-screen-overlay" *ngIf="authModalType()" (click)="closeAuth()">
+
+    <!-- Single Large Rounded Box (Matching Reference Image) -->
+    <div class="auth-single-box" (click)="$event.stopPropagation()">
+
+      <!-- Top Left Back Button inside the box -->
+      <button class="auth-back-btn" (click)="closeAuth()">
+        <span class="material-symbols-outlined">chevron_left</span>
+        <span>Back</span>
+      </button>
+
+      <!-- Center Form Content -->
+      <div class="auth-form-content">
+
+        <!-- Ampersand-style Hykon Brand Logo (h y k + circle badge 'o n') -->
+        <div class="auth-brand-logo-wrapper">
+          <span class="brand-text-left">h y k</span>
+          <div class="brand-circle-badge">
+            <span>o n</span>
+          </div>
+        </div>
+
+        <!-- Heading -->
+        <h1 class="auth-main-title">
+          {{ authModalType() === 'signin' ? 'Welcome back!' : 'Create account' }}
+        </h1>
+        <p class="auth-sub-title">
+          {{ authModalType() === 'signin' ? 'Login to your account' : 'Sign up to get started' }}
+        </p>
+
+        <!-- Form Fields -->
+        <form class="auth-ref-form" (submit)="$event.preventDefault(); closeAuth()">
+
+          <div class="floating-outline-field" *ngIf="authModalType() === 'signup'">
+            <span class="field-label">full name</span>
+            <input type="text" class="field-input" required />
+          </div>
+
+          <div class="floating-outline-field">
+            <span class="field-label">user name</span>
+            <input type="text" class="field-input" required />
+          </div>
+
+          <div class="floating-outline-field">
+            <span class="field-label">password</span>
+            <input [type]="showPassword() ? 'text' : 'password'" class="field-input" required />
+            <button type="button" class="eye-toggle-btn" (click)="togglePasswordVisibility()"
+              aria-label="Toggle password visibility">
+              <span class="material-symbols-outlined">{{ showPassword() ? 'visibility_off' : 'visibility' }}</span>
+            </button>
+          </div>
+
+          <!-- Remember me & Forget password row -->
+          <div class="auth-options-row">
+            <label class="remember-label">
+              <input type="checkbox" class="ref-checkbox" />
+              <span>Remember me</span>
+            </label>
+            <a class="forget-link" (click)="$event.preventDefault()">Forget password?</a>
+          </div>
+
+          <!-- Primary Submit Button (Login / Sign Up) -->
+          <button type="submit" class="btn-ref-submit">
+            {{ authModalType() === 'signin' ? 'Login' : 'Sign Up' }}
+          </button>
+
+          <!-- Continue with Google Button -->
+          <button type="button" class="btn-ref-google" (click)="closeAuth()">
+            <span>Continue with google</span>
+            <svg class="google-icon-svg" viewBox="0 0 24 24" width="18" height="18">
+              <path fill="#4285F4"
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+              <path fill="#34A853"
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+              <path fill="#FBBC05"
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+              <path fill="#EA4335"
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+            </svg>
+          </button>
+
+          <!-- Need Help Link -->
+          <div class="auth-help-row">
+            <a class="help-link" (click)="$event.preventDefault()">Need help?</a>
+          </div>
+
+          <!-- Switcher -->
+          <div class="auth-switch-ref">
+            <span *ngIf="authModalType() === 'signin'">
+              Don't have an account? <a (click)="openAuth('signup')">Sign Up</a>
+            </span>
+            <span *ngIf="authModalType() === 'signup'">
+              Already have an account? <a (click)="openAuth('signin')">Login</a>
+            </span>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+
+</div>
