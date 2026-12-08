@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "hykon-frontend": {
+    "solar-adviser": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -70,10 +70,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "hykon-frontend:build:production"
+              "buildTarget": "solar-adviser:build:production"
             },
             "development": {
-              "buildTarget": "hykon-frontend:build:development"
+              "buildTarget": "solar-adviser:build:development"
             }
           },
           "defaultConfiguration": "development"
