@@ -1175,45 +1175,6 @@
     text-align: center;
     margin-top: 15px;
 
-    /* Ampersand-Style Logo ('h y k' + circle 'o n') */
-    .auth-brand-logo-wrapper {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 20px;
-
-      .brand-text-left {
-        font-family: var(--font-heading);
-        font-size: 0.85rem;
-        letter-spacing: 4px;
-        color: rgba(255, 255, 255, 0.7);
-        font-weight: 400;
-        text-transform: lowercase;
-      }
-
-      .brand-circle-badge {
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        background: #ffffff;
-        color: #0d0f14;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 0 18px rgba(255, 255, 255, 0.2);
-
-        span {
-          font-family: var(--font-heading);
-          font-size: 0.75rem;
-          font-weight: 800;
-          letter-spacing: 1px;
-          color: #0d0f14;
-          text-transform: lowercase;
-        }
-      }
-    }
-
     .auth-main-title {
       font-family: var(--font-heading);
       font-size: 1.9rem;

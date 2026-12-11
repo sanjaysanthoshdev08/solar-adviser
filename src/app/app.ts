@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
   styleUrl: './app.scss'
 })
 export class App {
-  title = 'Hykon Energy Systems';
+  title = 'Solar Adviser';
 
   // Core Hero Toggle State: selected (locked on click) and hovered (temporary hover preview)
   selectedMode = signal<'day' | 'night'>('day');
