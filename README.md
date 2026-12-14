@@ -62,7 +62,29 @@ All under `/api/v1/auth`:
 Open to everyone; when the sender is signed in the message is linked to their account. At most 5 messages
 per visitor (IP) every 10 minutes.
 
-To read the messages:
+## Admin page (reading contact messages)
+
+Admins see an **Admin** link in the navbar. It lists the Contact page messages (tabs: Open, Handled, All),
+with buttons to mark a message as handled and to delete it.
+
+To make an account an admin, put its user name in `.env` and restart the backend:
+
+```bash
+ADMIN_USERNAMES=your.user.name
+```
+
+Several names: separate them with commas. The account is made admin when the backend starts (or when it signs
+up, if it does not exist yet). Sign out and in again to see the Admin link.
+
+Admin API (ADMIN role only), under `/api/v1/admin/contact-messages`:
+
+| Method | Path    | What it does                                               |
+|--------|---------|------------------------------------------------------------|
+| GET    | `/`     | Messages, newest first. `?status=open` (default), `handled` or `all` |
+| PATCH  | `/{id}` | `{ "handled": true }` marks it handled, `false` opens it again |
+| DELETE | `/{id}` | Deletes the message                                        |
+
+You can also read the messages straight from the database:
 
 ```bash
 docker exec solar-adviser-postgres psql -U solar_adviser -d solar_adviser -c "SELECT * FROM contact_messages ORDER BY created_at DESC;"
