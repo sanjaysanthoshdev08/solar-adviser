@@ -1,0 +1,40 @@
+<div class="products">
+  <header class="products-head">
+    <span class="section-tag">Products</span>
+    <h2>Inverters, batteries and solar</h2>
+    <p class="muted">Home UPS, batteries, solar panels and on-grid, hybrid and off-grid solar inverters.
+      Not sure what size you need?
+      <button type="button" class="link-btn" (click)="openAdviser.emit()">Ask the Solar Adviser</button>.</p>
+  </header>
+
+  <div class="filters" role="tablist" *ngIf="categories().length > 1">
+    <button type="button" role="tab" [class.active]="filter() === 'ALL'" [attr.aria-selected]="filter() === 'ALL'"
+      (click)="filter.set('ALL')">All</button>
+    <button type="button" role="tab" *ngFor="let c of categories()" [class.active]="filter() === c.key"
+      [attr.aria-selected]="filter() === c.key" (click)="filter.set(c.key)">{{ c.label }}</button>
+  </div>
+
+  <p class="form-error" *ngIf="error()" role="alert">{{ error() }}
+    <button type="button" class="link-btn" (click)="load()">Try again</button></p>
+  <p class="muted center" *ngIf="loading()">Loading products…</p>
+  <p class="muted center" *ngIf="!loading() && !error() && shown().length === 0">No products here yet.</p>
+
+  <div class="product-grid" *ngIf="!loading()">
+    <article class="item" *ngFor="let p of shown()">
+      <div class="item-top">
+        <span class="material-symbols-outlined item-icon">{{ icon[p.category] }}</span>
+        <span class="item-type">{{ label(p.category) }}</span>
+      </div>
+      <h3>{{ p.name }}</h3>
+      <p class="item-specs">{{ specs(p) }}</p>
+      <p class="item-desc muted" *ngIf="p.description">{{ p.description }}</p>
+      <p class="item-warranty muted small" *ngIf="p.warranty">
+        <span class="material-symbols-outlined">verified</span> Warranty: {{ p.warranty }}</p>
+      <div class="item-bottom">
+        <span class="item-price" *ngIf="p.price != null">₹{{ p.price | number }}</span>
+        <span class="item-price ask" *ngIf="p.price == null">Ask for price</span>
+        <button type="button" class="item-btn" (click)="ask(p)">Enquire</button>
+      </div>
+    </article>
+  </div>
+</div>
