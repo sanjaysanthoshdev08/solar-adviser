@@ -27,13 +27,15 @@ public class AdviserController {
     private final BillTextExtractor extractor;
     private final SolarDataService solarData;
     private final AdviceService adviceService;
+    private final ProductMatcher productMatcher;
 
     public AdviserController(BillReaderService billReader, BillTextExtractor extractor, SolarDataService solarData,
-                             AdviceService adviceService) {
+                             AdviceService adviceService, ProductMatcher productMatcher) {
         this.billReader = billReader;
         this.extractor = extractor;
         this.solarData = solarData;
         this.adviceService = adviceService;
+        this.productMatcher = productMatcher;
     }
 
     @GetMapping("/options")
@@ -51,6 +53,6 @@ public class AdviserController {
 
     @PostMapping("/advice")
     public AdviceResponse advice(@Valid @RequestBody AdviceRequest request) {
-        return adviceService.advise(request);
+        return productMatcher.attach(adviceService.advise(request));
     }
 }
