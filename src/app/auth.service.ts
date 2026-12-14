@@ -32,6 +32,11 @@ export class AuthService {
   readonly user = signal<AuthUser | null>(null);
   private accessToken: string | null = null;
 
+  /** The current access token (null when signed out), for calls that link data to the account. */
+  token(): string | null {
+    return this.accessToken;
+  }
+
   /** rememberMe: stay signed in after the browser closes (otherwise only until it closes). */
   async register(name: string, username: string, password: string, rememberMe: boolean): Promise<void> {
     this.accept(await firstValueFrom(
