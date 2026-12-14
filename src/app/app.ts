@@ -5,11 +5,13 @@ import { AuthService } from './auth.service';
 import { ContactService } from './contact.service';
 import { AdminService, ContactMessage, MessageStatus } from './admin.service';
 import { Adviser } from './adviser/adviser';
+import { Products } from './products/products';
+import { ProductAdmin } from './products/product-admin';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, Adviser],
+  imports: [CommonModule, FormsModule, Adviser, Products, ProductAdmin],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
@@ -27,6 +29,7 @@ export class App implements OnInit {
   adminLoading = signal<boolean>(false);
   adminError = signal<string | null>(null);
   adminBusyId = signal<number | null>(null);
+  adminTab = signal<'messages' | 'products'>('messages');
 
   // Contact page form fields and status
   contactName = '';

@@ -102,13 +102,9 @@
       </div>
     </section>
 
-    <!-- 3. PRODUCTS PAGE VIEW (Blank) -->
+    <!-- 3. PRODUCTS PAGE VIEW: catalog from the database (admins edit it on the Admin page) -->
     <section class="page-container products-page" *ngIf="activeNav() === 'products'">
-      <div class="page-placeholder">
-        <span class="material-symbols-outlined placeholder-icon">solar_power</span>
-        <h2>Products Page</h2>
-        <p>Ready for your Products page content.</p>
-      </div>
+      <app-products (askPrice)="talkToAdviser($event)" (openAdviser)="setActiveNav('solar-adviser')"></app-products>
     </section>
 
     <!-- 4. SOLAR ADVISER PAGE VIEW: bills -> check -> questions -> advice -->
@@ -180,6 +176,16 @@
     <section class="page-container admin-page" *ngIf="activeNav() === 'admin'">
       <div class="admin-container">
 
+        <div class="admin-tabs admin-switch" role="tablist" *ngIf="isAdmin()">
+          <button type="button" role="tab" [class.active]="adminTab() === 'messages'"
+            [attr.aria-selected]="adminTab() === 'messages'" (click)="adminTab.set('messages')">Messages</button>
+          <button type="button" role="tab" [class.active]="adminTab() === 'products'"
+            [attr.aria-selected]="adminTab() === 'products'" (click)="adminTab.set('products')">Products</button>
+        </div>
+
+        <app-product-admin *ngIf="isAdmin() && adminTab() === 'products'"></app-product-admin>
+
+        <ng-container *ngIf="!isAdmin() || adminTab() === 'messages'">
         <div class="admin-header">
           <div>
             <span class="section-tag">Admin</span>
@@ -239,6 +245,7 @@
               </div>
             </li>
           </ul>
+        </ng-container>
         </ng-container>
 
       </div>

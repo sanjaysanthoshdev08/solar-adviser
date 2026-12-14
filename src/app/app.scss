@@ -1160,7 +1160,8 @@
    ADMIN PAGE (CONTACT MESSAGES)
    =================================== */
 .page-container.admin-page,
-.page-container.adviser-page {
+.page-container.adviser-page,
+.page-container.products-page {
   align-items: flex-start;
 }
 
@@ -1980,4 +1981,11 @@
     padding-top: 110px;
     padding-bottom: 30px;
   }
+}
+
+/* Admin page: Messages / Products switch */
+.admin-switch {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
