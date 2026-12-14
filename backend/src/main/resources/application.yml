@@ -15,6 +15,11 @@ spring:
     enabled: true
   jackson:
     default-property-inclusion: non_null
+  servlet:
+    multipart:
+      # Solar Adviser bill upload: up to 6 bills of 10 MB each
+      max-file-size: 10MB
+      max-request-size: 61MB
 
 server:
   port: ${SERVER_PORT:8083}
@@ -37,3 +42,6 @@ app:
   admin:
     # Comma-separated user names that can open the admin page, e.g. ADMIN_USERNAMES=sanjay
     usernames: ${ADMIN_USERNAMES:}
+  ocr:
+    # Folder holding eng.traineddata (Tesseract). Relative paths are from the backend folder.
+    tessdata-path: ${TESSDATA_PATH:tessdata}

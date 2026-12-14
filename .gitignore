@@ -52,3 +52,6 @@ Thumbs.db
 
 # Backend build output
 /backend/target/
+
+# Tesseract language data for reading bill photos (download, see README)
+/backend/tessdata/
