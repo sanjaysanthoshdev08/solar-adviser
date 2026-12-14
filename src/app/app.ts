@@ -1,6 +1,7 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from './auth.service';
 
 @Component({
   selector: 'app-root',
@@ -9,8 +10,21 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App {
+export class App implements OnInit {
   title = 'Solar Adviser';
+
+  readonly auth = inject(AuthService);
+
+  // Sign in / Sign up form fields and status
+  authName = '';
+  authUsername = '';
+  authPassword = '';
+  authError = signal<string | null>(null);
+  authBusy = signal<boolean>(false);
+
+  ngOnInit() {
+    this.auth.restoreSession();
+  }
 
   // Core Hero Toggle State: selected (locked on click) and hovered (temporary hover preview)
   selectedMode = signal<'day' | 'night'>('day');
@@ -62,10 +76,42 @@ export class App {
     this.authModalType.set(type);
     this.showPassword.set(false);
     this.mobileMenuOpen.set(false);
+    this.authError.set(null);
+    this.authPassword = '';
   }
 
   closeAuth() {
     this.authModalType.set(null);
+    this.authError.set(null);
+  }
+
+  // Sends the Sign In / Sign Up form to the backend
+  async submitAuth() {
+    if (this.authBusy()) {
+      return;
+    }
+    this.authError.set(null);
+    this.authBusy.set(true);
+    try {
+      if (this.authModalType() === 'signup') {
+        await this.auth.register(this.authName, this.authUsername, this.authPassword);
+      } else {
+        await this.auth.login(this.authUsername, this.authPassword);
+      }
+      this.authName = '';
+      this.authUsername = '';
+      this.authPassword = '';
+      this.closeAuth();
+    } catch (err) {
+      this.authError.set(AuthService.messageFor(err));
+    } finally {
+      this.authBusy.set(false);
+    }
+  }
+
+  async signOut() {
+    this.mobileMenuOpen.set(false);
+    await this.auth.logout();
   }
 }
 

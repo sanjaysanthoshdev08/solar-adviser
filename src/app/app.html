@@ -13,10 +13,14 @@
       <a class="nav-item" [class.active]="activeNav() === 'contact'" (click)="setActiveNav('contact')">Contact</a>
     </nav>
 
-    <!-- Desktop Auth Buttons -->
-    <div class="nav-auth">
+    <!-- Desktop Auth Buttons (or the signed-in user) -->
+    <div class="nav-auth" *ngIf="!auth.user()">
       <button class="btn-signin" (click)="openAuth('signin')">Sign In</button>
       <button class="btn-signup" (click)="openAuth('signup')">Sign Up</button>
+    </div>
+    <div class="nav-auth" *ngIf="auth.user() as user">
+      <span class="nav-user">Hi, {{ user.name }}</span>
+      <button class="btn-signin" (click)="signOut()">Sign Out</button>
     </div>
 
     <!-- Mobile Hamburger Toggle -->
@@ -34,8 +38,14 @@
     <a class="mobile-nav-item" (click)="setActiveNav('solar-adviser')">Solar Adviser</a>
     <a class="mobile-nav-item" (click)="setActiveNav('contact')">Contact</a>
     <div class="mobile-auth-divider"></div>
-    <button class="mobile-btn-signin" (click)="openAuth('signin')">Sign In</button>
-    <button class="mobile-btn-signup" (click)="openAuth('signup')">Sign Up</button>
+    <ng-container *ngIf="!auth.user()">
+      <button class="mobile-btn-signin" (click)="openAuth('signin')">Sign In</button>
+      <button class="mobile-btn-signup" (click)="openAuth('signup')">Sign Up</button>
+    </ng-container>
+    <ng-container *ngIf="auth.user() as user">
+      <span class="mobile-nav-item">Hi, {{ user.name }}</span>
+      <button class="mobile-btn-signin" (click)="signOut()">Sign Out</button>
+    </ng-container>
   </nav>
 
   <!-- MAIN PAGE CONTENT (Switches based on activeNav) -->
@@ -176,21 +186,24 @@
         </p>
 
         <!-- Form Fields -->
-        <form class="auth-ref-form" (submit)="$event.preventDefault(); closeAuth()">
+        <form class="auth-ref-form" (ngSubmit)="submitAuth()">
 
           <div class="floating-outline-field" *ngIf="authModalType() === 'signup'">
             <span class="field-label">full name</span>
-            <input type="text" class="field-input" required />
+            <input type="text" class="field-input" name="name" [(ngModel)]="authName" autocomplete="name" required />
           </div>
 
           <div class="floating-outline-field">
             <span class="field-label">user name</span>
-            <input type="text" class="field-input" required />
+            <input type="text" class="field-input" name="username" [(ngModel)]="authUsername"
+              autocomplete="username" required />
           </div>
 
           <div class="floating-outline-field">
             <span class="field-label">password</span>
-            <input [type]="showPassword() ? 'text' : 'password'" class="field-input" required />
+            <input [type]="showPassword() ? 'text' : 'password'" class="field-input" name="password"
+              [(ngModel)]="authPassword"
+              [attr.autocomplete]="authModalType() === 'signup' ? 'new-password' : 'current-password'" required />
             <button type="button" class="eye-toggle-btn" (click)="togglePasswordVisibility()"
               aria-label="Toggle password visibility">
               <span class="material-symbols-outlined">{{ showPassword() ? 'visibility_off' : 'visibility' }}</span>
@@ -206,9 +219,12 @@
             <a class="forget-link" (click)="$event.preventDefault()">Forget password?</a>
           </div>
 
+          <!-- Error from the server (wrong password, user name taken, ...) -->
+          <p class="auth-error" *ngIf="authError()" role="alert">{{ authError() }}</p>
+
           <!-- Primary Submit Button (Login / Sign Up) -->
-          <button type="submit" class="btn-ref-submit">
-            {{ authModalType() === 'signin' ? 'Login' : 'Sign Up' }}
+          <button type="submit" class="btn-ref-submit" [disabled]="authBusy()">
+            {{ authBusy() ? 'Please wait…' : (authModalType() === 'signin' ? 'Login' : 'Sign Up') }}
           </button>
 
           <!-- Continue with Google Button -->
