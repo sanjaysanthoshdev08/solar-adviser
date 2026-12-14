@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { Product } from '../products/products.service';
 
 export interface Appliance {
   key: string;
@@ -81,6 +82,19 @@ export interface Recommendation {
   solar?: Solar;
   backup?: Backup;
   subsidy?: { amount: number; note: string };
+  /** Catalog products that fit this option. */
+  products?: MatchedProduct[];
+  /** Sum of the main products, only when all of them have a price. */
+  productsTotal?: number;
+}
+
+export interface MatchedProduct {
+  role: string;
+  product: Product;
+  quantity: number;
+  /** A choice instead of a main item (e.g. lithium instead of tubular); not in the total. */
+  option: boolean;
+  lineTotal?: number;
 }
 
 export interface AdviceResponse {

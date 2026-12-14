@@ -243,6 +243,22 @@
         <span class="material-symbols-outlined">savings</span>
         <span><strong>Subsidy: up to ₹{{ r.subsidy.amount | number }}.</strong> {{ r.subsidy.note }}</span>
       </p>
+
+      <div class="matched" *ngIf="r.products?.length">
+        <h4>Matching products</h4>
+        <ul>
+          <li *ngFor="let m of r.products" [class.option]="m.option">
+            <span class="m-role">{{ m.role }}</span>
+            <span class="m-name">{{ m.quantity > 1 ? m.quantity + ' × ' : '' }}{{ m.product.name }}</span>
+            <span class="m-price">{{ m.lineTotal != null ? '₹' + (m.lineTotal | number) : 'Ask for price' }}</span>
+          </li>
+        </ul>
+        <p class="m-total" *ngIf="r.productsTotal != null">
+          Products total: <strong>₹{{ r.productsTotal | number }}</strong>
+          <span class="muted small">(installation, wiring and stand not included)</span>
+        </p>
+        <button type="button" class="m-quote" (click)="askQuote(r)">Ask for a quote for these</button>
+      </div>
     </ng-template>
 
     <div class="adviser-card rec main-rec">

@@ -263,6 +263,19 @@ export class Adviser implements OnInit {
     this.talkToAdviser.emit(lines.join('\n'));
   }
 
+  /** "Ask for a quote for these": Contact page with the matching products listed. */
+  askQuote(r: Recommendation) {
+    const a = this.advice();
+    const lines = [`I used the Solar Adviser. Please send me a quote for: ${r.title}.`];
+    for (const m of (r.products ?? []).filter(x => !x.option)) {
+      lines.push(`- ${m.quantity} × ${m.product.name}`);
+    }
+    if (a) {
+      lines.push(`My use: about ${a.usage.monthlyUnits} units a month (${a.usage.district}).`);
+    }
+    this.talkToAdviser.emit(lines.join('\n'));
+  }
+
   startOver() {
     this.files.set([]);
     this.billRows = [];
