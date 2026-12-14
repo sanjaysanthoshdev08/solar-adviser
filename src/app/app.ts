@@ -19,6 +19,8 @@ export class App implements OnInit {
   authName = '';
   authUsername = '';
   authPassword = '';
+  authRemember = false;
+  authInfo = signal<string | null>(null);
   authError = signal<string | null>(null);
   authBusy = signal<boolean>(false);
 
@@ -77,6 +79,7 @@ export class App implements OnInit {
     this.showPassword.set(false);
     this.mobileMenuOpen.set(false);
     this.authError.set(null);
+    this.authInfo.set(null);
     this.authPassword = '';
   }
 
@@ -94,9 +97,9 @@ export class App implements OnInit {
     this.authBusy.set(true);
     try {
       if (this.authModalType() === 'signup') {
-        await this.auth.register(this.authName, this.authUsername, this.authPassword);
+        await this.auth.register(this.authName, this.authUsername, this.authPassword, this.authRemember);
       } else {
-        await this.auth.login(this.authUsername, this.authPassword);
+        await this.auth.login(this.authUsername, this.authPassword, this.authRemember);
       }
       this.authName = '';
       this.authUsername = '';
@@ -107,6 +110,18 @@ export class App implements OnInit {
     } finally {
       this.authBusy.set(false);
     }
+  }
+
+  // "Forget password?": there is no email on accounts yet, so a reset goes through the Contact page.
+  showForgotPassword() {
+    this.authError.set(null);
+    this.authInfo.set('Forgot your password? Contact us from the Contact page and we will help you reset it.');
+  }
+
+  // "Need help?": go to the Contact page
+  openHelp() {
+    this.closeAuth();
+    this.setActiveNav('contact');
   }
 
   async signOut() {

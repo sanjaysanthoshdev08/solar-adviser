@@ -32,12 +32,15 @@ export class AuthService {
   readonly user = signal<AuthUser | null>(null);
   private accessToken: string | null = null;
 
-  async register(name: string, username: string, password: string): Promise<void> {
-    this.accept(await firstValueFrom(this.http.post<AuthResponse>(`${this.base}/register`, { name, username, password })));
+  /** rememberMe: stay signed in after the browser closes (otherwise only until it closes). */
+  async register(name: string, username: string, password: string, rememberMe: boolean): Promise<void> {
+    this.accept(await firstValueFrom(
+      this.http.post<AuthResponse>(`${this.base}/register`, { name, username, password, rememberMe })));
   }
 
-  async login(username: string, password: string): Promise<void> {
-    this.accept(await firstValueFrom(this.http.post<AuthResponse>(`${this.base}/login`, { username, password })));
+  async login(username: string, password: string, rememberMe: boolean): Promise<void> {
+    this.accept(await firstValueFrom(
+      this.http.post<AuthResponse>(`${this.base}/login`, { username, password, rememberMe })));
   }
 
   async logout(): Promise<void> {

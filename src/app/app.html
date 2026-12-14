@@ -213,11 +213,14 @@
           <!-- Remember me & Forget password row -->
           <div class="auth-options-row">
             <label class="remember-label">
-              <input type="checkbox" class="ref-checkbox" />
+              <input type="checkbox" class="ref-checkbox" name="rememberMe" [(ngModel)]="authRemember" />
               <span>Remember me</span>
             </label>
-            <a class="forget-link" (click)="$event.preventDefault()">Forget password?</a>
+            <a class="forget-link" (click)="$event.preventDefault(); showForgotPassword()">Forget password?</a>
           </div>
+
+          <!-- Help text (e.g. after "Forget password?") -->
+          <p class="auth-info" *ngIf="authInfo()" role="status">{{ authInfo() }}</p>
 
           <!-- Error from the server (wrong password, user name taken, ...) -->
           <p class="auth-error" *ngIf="authError()" role="alert">{{ authError() }}</p>
@@ -244,7 +247,7 @@
 
           <!-- Need Help Link -->
           <div class="auth-help-row">
-            <a class="help-link" (click)="$event.preventDefault()">Need help?</a>
+            <a class="help-link" (click)="$event.preventDefault(); openHelp()">Need help?</a>
           </div>
 
           <!-- Switcher -->
