@@ -53,6 +53,21 @@ All under `/api/v1/auth`:
 | POST   | `/logout`   | Sign out (revokes the refresh cookie)                     |
 | GET    | `/me`       | The signed-in user (needs `Authorization: Bearer <token>`) |
 
+`/login` and `/register` also take `"rememberMe": true|false` (default `true`): when false the session ends when the browser closes.
+
+## Contact API
+
+`POST /api/v1/contact` with `{ "name", "phone", "email", "message" }` saves a Contact page message in the
+`contact_messages` table. Phone or email (at least one) is required; the message is 10–2000 characters.
+Open to everyone; when the sender is signed in the message is linked to their account. At most 5 messages
+per visitor (IP) every 10 minutes.
+
+To read the messages:
+
+```bash
+docker exec solar-adviser-postgres psql -U solar_adviser -d solar_adviser -c "SELECT * FROM contact_messages ORDER BY created_at DESC;"
+```
+
 Passwords are stored as BCrypt hashes. User names are 3–30 characters (letters, numbers, `.`, `_`, `-`), passwords 8–72 characters.
 
 ## Development server
