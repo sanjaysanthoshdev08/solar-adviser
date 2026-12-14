@@ -1,0 +1,89 @@
+<div class="pa">
+  <div class="pa-head">
+    <div>
+      <h2>Products</h2>
+      <p class="muted small">Shown on the Products page and matched to the Solar Adviser's advice. Hidden products are
+        not shown anywhere. Leave the price empty to show "Ask for price".</p>
+    </div>
+    <button type="button" class="pa-add" (click)="add()" [disabled]="editingId() !== null">
+      <span class="material-symbols-outlined">add</span> Add product
+    </button>
+  </div>
+
+  <!-- Add / change form -->
+  <form class="pa-form" *ngIf="editingId() !== null" (ngSubmit)="save()">
+    <h3>{{ editingId() ? 'Change product' : 'New product' }}</h3>
+    <div class="pa-grid">
+      <label><span>Type</span>
+        <select name="category" [(ngModel)]="form.category" required>
+          <option *ngFor="let c of categories" [value]="c.key">{{ c.label }}</option>
+        </select>
+      </label>
+      <label class="wide"><span>Name <span class="muted small">(no company names)</span></span>
+        <input name="name" [(ngModel)]="form.name" maxlength="120" required placeholder="e.g. Pure sine wave home UPS 1500 VA" />
+      </label>
+
+      <label *ngIf="uses('va')"><span>Size (VA)</span>
+        <input type="number" name="va" [(ngModel)]="form.va" min="1" required />
+      </label>
+      <label *ngIf="uses('kw')"><span>Size (kW)</span>
+        <input type="number" name="kw" [(ngModel)]="form.kw" min="0.1" step="0.1" required />
+      </label>
+      <label *ngIf="uses('panelWatts')"><span>Panel watts (W)</span>
+        <input type="number" name="panelWatts" [(ngModel)]="form.panelWatts" min="1" required />
+      </label>
+      <label *ngIf="uses('systemVolts')"><span>Volts (V)</span>
+        <input type="number" name="systemVolts" [(ngModel)]="form.systemVolts" min="1" step="0.1" required />
+      </label>
+      <label *ngIf="uses('batteryAh')"><span>Battery (Ah)</span>
+        <input type="number" name="batteryAh" [(ngModel)]="form.batteryAh" min="1" required />
+      </label>
+      <label *ngIf="uses('batteryKwh')"><span>Energy (kWh)</span>
+        <input type="number" name="batteryKwh" [(ngModel)]="form.batteryKwh" min="0.1" step="0.01" required />
+      </label>
+
+      <label><span>Price (₹) <span class="muted small">(optional)</span></span>
+        <input type="number" name="price" [(ngModel)]="form.price" min="0" />
+      </label>
+      <label><span>Warranty <span class="muted small">(optional)</span></span>
+        <input name="warranty" [(ngModel)]="form.warranty" maxlength="60" placeholder="e.g. 2 years" />
+      </label>
+      <label class="wide"><span>Description <span class="muted small">(optional)</span></span>
+        <textarea name="description" rows="2" [(ngModel)]="form.description" maxlength="500"></textarea>
+      </label>
+      <label class="check"><input type="checkbox" name="active" [(ngModel)]="form.active" />
+        <span>Show on the website</span></label>
+    </div>
+    <p class="form-error" *ngIf="formError()" role="alert">{{ formError() }}</p>
+    <div class="pa-form-actions">
+      <button type="submit" class="pa-save" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save' }}</button>
+      <button type="button" class="pa-btn" (click)="cancel()" [disabled]="busy()">Cancel</button>
+    </div>
+  </form>
+
+  <div class="pa-filters">
+    <select [ngModel]="filter()" (ngModelChange)="filter.set($event)" aria-label="Product type">
+      <option value="ALL">All types ({{ products().length }})</option>
+      <option *ngFor="let c of categories" [value]="c.key">{{ c.label }}</option>
+    </select>
+  </div>
+
+  <p class="form-error" *ngIf="error()" role="alert">{{ error() }}</p>
+  <p class="muted" *ngIf="loading()">Loading…</p>
+
+  <ul class="pa-list" *ngIf="!loading()">
+    <li *ngFor="let p of shown()" [class.hidden]="!p.active">
+      <div class="pa-info">
+        <strong>{{ p.name }}</strong>
+        <span class="muted small">{{ label(p.category) }} · {{ specs(p) }}{{ p.warranty ? ' · ' + p.warranty : '' }}</span>
+      </div>
+      <span class="pa-price">{{ p.price != null ? '₹' + (p.price | number) : 'No price' }}</span>
+      <span class="pa-badge" *ngIf="!p.active">Hidden</span>
+      <div class="pa-actions">
+        <button type="button" class="pa-btn" (click)="edit(p)" [disabled]="busy()">Edit</button>
+        <button type="button" class="pa-btn" (click)="toggleActive(p)" [disabled]="busy()">{{ p.active ? 'Hide' : 'Show' }}</button>
+        <button type="button" class="pa-btn danger" (click)="remove(p)" [disabled]="busy()">Delete</button>
+      </div>
+    </li>
+  </ul>
+</div>
