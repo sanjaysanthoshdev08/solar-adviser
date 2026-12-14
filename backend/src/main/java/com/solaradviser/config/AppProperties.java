@@ -7,7 +7,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /** Typed view of the "app.*" settings in application.yml (all fed by environment variables). */
 @ConfigurationProperties("app")
-public record AppProperties(Jwt jwt, Cors cors, Cookie cookie, LoginRateLimit loginRateLimit) {
+public record AppProperties(Jwt jwt, Cors cors, Cookie cookie, LoginRateLimit loginRateLimit, Admin admin) {
+
+    /** User names that get the ADMIN role (ADMIN_USERNAMES, comma-separated). */
+    public record Admin(List<String> usernames) {}
 
     public record Jwt(String secret, String issuer, Duration accessTokenTtl, Duration refreshTokenTtl) {}
 

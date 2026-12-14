@@ -34,3 +34,6 @@ app:
   login-rate-limit:
     max-failures: ${LOGIN_MAX_FAILURES:5}
     window: ${LOGIN_FAILURE_WINDOW:PT15M}
+  admin:
+    # Comma-separated user names that can open the admin page, e.g. ADMIN_USERNAMES=sanjay
+    usernames: ${ADMIN_USERNAMES:}
