@@ -54,6 +54,20 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- Solar Adviser bill reader: free libraries that run inside the backend (no paid API) -->
+		<!-- PDF bills: reads the text of PDF bills exactly, and renders scanned PDFs to images for OCR -->
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>3.0.3</version>
+		</dependency>
+		<!-- Photos of bills: Tesseract OCR (needs the language data file eng.traineddata, see README) -->
+		<dependency>
+			<groupId>net.sourceforge.tess4j</groupId>
+			<artifactId>tess4j</artifactId>
+			<version>5.13.0</version>
+		</dependency>
+
 		<!-- Tests: a real PostgreSQL in Docker via Testcontainers -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
