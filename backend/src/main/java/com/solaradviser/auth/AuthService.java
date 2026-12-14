@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.solaradviser.admin.AdminAccounts;
 import com.solaradviser.auth.dto.AuthResponse;
 import com.solaradviser.auth.dto.LoginRequest;
 import com.solaradviser.auth.dto.RegisterRequest;
@@ -30,16 +31,19 @@ public class AuthService {
     private final AccessTokenService accessTokens;
     private final RefreshTokenService refreshTokens;
     private final LoginAttemptService loginAttempts;
+    private final AdminAccounts adminAccounts;
     // Compared against when the user name is unknown, so response time does not reveal which user names exist.
     private final String dummyHash;
 
     public AuthService(UserRepository users, PasswordEncoder passwordEncoder, AccessTokenService accessTokens,
-                       RefreshTokenService refreshTokens, LoginAttemptService loginAttempts) {
+                       RefreshTokenService refreshTokens, LoginAttemptService loginAttempts,
+                       AdminAccounts adminAccounts) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.accessTokens = accessTokens;
         this.refreshTokens = refreshTokens;
         this.loginAttempts = loginAttempts;
+        this.adminAccounts = adminAccounts;
         this.dummyHash = passwordEncoder.encode("timing-equaliser-not-a-real-password");
     }
 
@@ -54,7 +58,8 @@ public class AuthService {
         }
         User user;
         try {
-            user = users.insert(username, req.name().trim(), passwordEncoder.encode(req.password()), Role.USER);
+            user = users.insert(username, req.name().trim(), passwordEncoder.encode(req.password()),
+                    adminAccounts.isAdmin(username) ? Role.ADMIN : Role.USER);
         } catch (DuplicateKeyException e) {
             throw usernameTaken(); // lost a race with a concurrent registration
         }
