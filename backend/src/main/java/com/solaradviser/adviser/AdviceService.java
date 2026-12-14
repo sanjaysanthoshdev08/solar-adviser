@@ -36,7 +36,6 @@ public class AdviceService {
     static final double LEAD_ACID_USABLE = 0.5;        // tubular lead-acid lasts longer if used only to 50%
     static final double LITHIUM_USABLE = 0.8;
     static final int BATTERY_AH = 150;
-    static final int BATTERY_WH = 12 * BATTERY_AH;     // one 12 V 150 Ah battery = 1800 Wh
     static final double OFF_GRID_NIGHT_SHARE = 0.6;    // share of daily use after sunset, from batteries
     static final int[] INVERTER_SIZES_VA = {600, 900, 1100, 1500, 2000, 2500, 3000, 3500, 5000, 7500, 10000};
 
@@ -285,18 +284,26 @@ public class AdviceService {
         double neededVa = Math.max(load.watts() * LOAD_MARGIN, load.startWatts()) / POWER_FACTOR;
         int va = standardSize(Math.max(neededVa, minInverterVa));
         int volts = va <= 1100 ? 12 : va <= 2500 ? 24 : 48;
-        int inSeries = volts / 12;
 
         int batteries = 0;
         double lithiumKwh = 0;
         if (energyWh > 0) {
-            double leadAcidWh = energyWh / INVERTER_EFFICIENCY / LEAD_ACID_USABLE;
-            batteries = (int) Math.ceil(leadAcidWh / BATTERY_WH);
-            batteries = Math.max(inSeries, (int) Math.ceil((double) batteries / inSeries) * inSeries);
+            batteries = leadAcidCount(energyWh, volts, BATTERY_AH);
             lithiumKwh = Math.ceil(energyWh / INVERTER_EFFICIENCY / LITHIUM_USABLE / 500.0) * 0.5;
         }
         return new Backup(load.watts(), load.startWatts(), round2(hours), (int) Math.round(energyWh), va, volts,
                 batteries, BATTERY_AH, lithiumKwh);
+    }
+
+    /**
+     * How many 12 V lead-acid batteries of this Ah give energyWh of backup on a bank of this voltage.
+     * Always a whole number of series strings (24 V = 2 batteries, 48 V = 4).
+     */
+    static int leadAcidCount(double energyWh, double bankVolts, int ah) {
+        int inSeries = Math.max(1, (int) Math.round(bankVolts / 12));
+        double neededWh = energyWh / INVERTER_EFFICIENCY / LEAD_ACID_USABLE;
+        int count = (int) Math.ceil(neededWh / (12.0 * ah));
+        return Math.max(inSeries, (int) Math.ceil((double) count / inSeries) * inSeries);
     }
 
     private static int standardSize(double va) {
