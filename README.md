@@ -62,6 +62,35 @@ All under `/api/v1/auth`:
 Open to everyone; when the sender is signed in the message is linked to their account. At most 5 messages
 per visitor (IP) every 10 minutes.
 
+## Solar Adviser (bill reading and advice)
+
+The **Solar Adviser** page: upload KSEB bills → check the numbers → answer a few questions → advice
+(UPS / inverter, hybrid, on-grid or off-grid solar, with sizes and reasons). Everything is free:
+
+| Part | Tool | Notes |
+|------|------|-------|
+| PDF bills (from the KSEB app/website) | Apache PDFBox (library in the backend) | Reads the text exactly |
+| Photos and scanned PDFs | Tesseract OCR via Tess4J (library in the backend) | Needs `backend/tessdata/eng.traineddata`, see below |
+| Sunlight per district | NASA POWER API (free, no key) | Cached in memory per district |
+| Sizing rules | `AdviceService.java` | All constants (panel watts, battery sizes, subsidy) are at the top |
+
+Bills are not saved: they are read in memory and dropped after the response.
+
+**Switching on photo reading:** download `eng.traineddata` from the official
+[tesseract-ocr/tessdata](https://github.com/tesseract-ocr/tessdata) repository and put it in `backend/tessdata/`
+(git-ignored), or set `TESSDATA_PATH` to its folder. Without it, PDFs still work and photos get a clear message.
+
+**Tuning the bill reader:** the rules are in `BillParser.java`, with tests in `BillParserTest.java`. Add the text of
+real KSEB bills (personal details removed) as tests and adjust the patterns until all numbers are found.
+
+API, under `/api/v1/adviser` (open to everyone):
+
+| Method | Path       | What it does |
+|--------|------------|--------------|
+| GET    | `/options` | Districts, appliance list, whether photo reading is on |
+| POST   | `/bills`   | Multipart `files` (1–6 PDF/JPG/PNG, 10 MB each): the numbers found on each bill |
+| POST   | `/advice`  | Confirmed bill numbers + answers → advice |
+
 ## Admin page (reading contact messages)
 
 Admins see an **Admin** link in the navbar. It lists the Contact page messages (tabs: Open, Handled, All),
