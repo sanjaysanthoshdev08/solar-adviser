@@ -25,9 +25,13 @@ import com.solaradviser.config.AppProperties;
 @Service
 public class RefreshTokenService {
 
-    public record IssuedToken(String value, Instant expiresAt) {}
+    /** persistent = "Remember me": the cookie survives closing the browser. */
+    public record IssuedToken(String value, Instant expiresAt, boolean persistent) {}
 
-    private record StoredToken(long id, long userId, Instant expiresAt, Instant revokedAt) {}
+    /** What a successfully consumed token belonged to. */
+    public record Consumed(long userId, boolean persistent) {}
+
+    private record StoredToken(long id, long userId, Instant expiresAt, Instant revokedAt, boolean persistent) {}
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -39,19 +43,19 @@ public class RefreshTokenService {
         this.props = props;
     }
 
-    public IssuedToken issue(long userId) {
+    public IssuedToken issue(long userId, boolean persistent) {
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         String value = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         Instant expiresAt = Instant.now().plus(props.jwt().refreshTokenTtl());
-        jdbc.update("INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)",
-                userId, hash(value), Timestamp.from(expiresAt));
-        return new IssuedToken(value, expiresAt);
+        jdbc.update("INSERT INTO refresh_tokens (user_id, token_hash, expires_at, persistent) VALUES (?, ?, ?, ?)",
+                userId, hash(value), Timestamp.from(expiresAt), persistent);
+        return new IssuedToken(value, expiresAt, persistent);
     }
 
-    /** Validates and consumes the token. Returns the user id it belonged to. */
+    /** Validates and consumes the token. Returns the user it belonged to and whether it was persistent. */
     @Transactional(noRollbackFor = ApiException.class)
-    public long consume(String value) {
+    public Consumed consume(String value) {
         StoredToken token = findForUpdate(value);
         if (token == null) {
             throw invalid();
@@ -64,7 +68,7 @@ public class RefreshTokenService {
             throw invalid();
         }
         jdbc.update("UPDATE refresh_tokens SET revoked_at = now() WHERE id = ?", token.id());
-        return token.userId();
+        return new Consumed(token.userId(), token.persistent());
     }
 
     public void revoke(String value) {
@@ -79,12 +83,13 @@ public class RefreshTokenService {
     private StoredToken findForUpdate(String value) {
         // FOR UPDATE: two parallel refreshes with the same token cannot both succeed.
         List<StoredToken> rows = jdbc.query(
-                "SELECT id, user_id, expires_at, revoked_at FROM refresh_tokens WHERE token_hash = ? FOR UPDATE",
+                "SELECT id, user_id, expires_at, revoked_at, persistent FROM refresh_tokens WHERE token_hash = ? FOR UPDATE",
                 (rs, i) -> new StoredToken(
                         rs.getLong("id"),
                         rs.getLong("user_id"),
                         rs.getTimestamp("expires_at").toInstant(),
-                        rs.getTimestamp("revoked_at") == null ? null : rs.getTimestamp("revoked_at").toInstant()),
+                        rs.getTimestamp("revoked_at") == null ? null : rs.getTimestamp("revoked_at").toInstant(),
+                        rs.getBoolean("persistent")),
                 hash(value));
         return rows.isEmpty() ? null : rows.getFirst();
     }

@@ -70,19 +70,24 @@ public class AuthController {
     }
 
     private ResponseEntity<AuthResponse> withRefreshCookie(HttpStatus status, AuthService.AuthResult result) {
-        Duration maxAge = Duration.between(Instant.now(), result.refreshToken().expiresAt());
+        RefreshTokenService.IssuedToken token = result.refreshToken();
+        // "Remember me" off: no Max-Age, so the browser drops the cookie when it closes.
+        Duration maxAge = token.persistent() ? Duration.between(Instant.now(), token.expiresAt()) : null;
         return ResponseEntity.status(status)
-                .header(HttpHeaders.SET_COOKIE, refreshCookie(result.refreshToken().value(), maxAge).toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie(token.value(), maxAge).toString())
                 .body(result.response());
     }
 
+    /** maxAge null = browser-session cookie. */
     private ResponseCookie refreshCookie(String value, Duration maxAge) {
-        return ResponseCookie.from(REFRESH_COOKIE, value)
+        ResponseCookie.ResponseCookieBuilder cookie = ResponseCookie.from(REFRESH_COOKIE, value)
                 .httpOnly(true)
                 .secure(props.cookie().secure())
                 .sameSite("Strict")
-                .path(REFRESH_COOKIE_PATH)
-                .maxAge(maxAge)
-                .build();
+                .path(REFRESH_COOKIE_PATH);
+        if (maxAge != null) {
+            cookie.maxAge(maxAge);
+        }
+        return cookie.build();
     }
 }

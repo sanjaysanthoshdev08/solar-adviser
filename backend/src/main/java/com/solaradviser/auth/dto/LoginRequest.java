@@ -10,5 +10,12 @@ public record LoginRequest(
 
         @NotBlank(message = "Password is required")
         @Size(max = 72)
-        String password) {
+        String password,
+
+        /** "Remember me": keep the session after the browser closes. Missing means true. */
+        Boolean rememberMe) {
+
+    public boolean remember() {
+        return rememberMe == null || rememberMe;
+    }
 }

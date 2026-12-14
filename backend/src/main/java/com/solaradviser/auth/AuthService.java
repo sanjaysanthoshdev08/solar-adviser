@@ -58,7 +58,7 @@ public class AuthService {
         } catch (DuplicateKeyException e) {
             throw usernameTaken(); // lost a race with a concurrent registration
         }
-        return issueTokens(user);
+        return issueTokens(user, req.remember());
     }
 
     @Transactional
@@ -77,7 +77,7 @@ public class AuthService {
             throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", "This account is disabled.");
         }
         loginAttempts.reset(attemptKey);
-        return issueTokens(user.get());
+        return issueTokens(user.get(), req.remember());
     }
 
     @Transactional(noRollbackFor = ApiException.class)
@@ -85,12 +85,13 @@ public class AuthService {
         if (refreshToken == null || refreshToken.isBlank()) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN", "Session expired. Please log in again.");
         }
-        long userId = refreshTokens.consume(refreshToken);
-        User user = users.findById(userId)
+        RefreshTokenService.Consumed consumed = refreshTokens.consume(refreshToken);
+        User user = users.findById(consumed.userId())
                 .filter(User::enabled)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN",
                         "Session expired. Please log in again."));
-        return issueTokens(user);
+        // The new session keeps the "Remember me" choice of the one it replaces.
+        return issueTokens(user, consumed.persistent());
     }
 
     public void logout(String refreshToken) {
@@ -105,10 +106,10 @@ public class AuthService {
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "User no longer exists."));
     }
 
-    private AuthResult issueTokens(User user) {
+    private AuthResult issueTokens(User user, boolean persistent) {
         AuthResponse body = new AuthResponse(accessTokens.create(user), "Bearer", accessTokens.ttlSeconds(),
                 UserResponse.from(user));
-        return new AuthResult(body, refreshTokens.issue(user.id()));
+        return new AuthResult(body, refreshTokens.issue(user.id(), persistent));
     }
 
     private static ApiException usernameTaken() {
