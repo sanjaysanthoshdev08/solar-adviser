@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from './auth.service';
 import { ContactService } from './contact.service';
+import { AdminService, ContactMessage, MessageStatus } from './admin.service';
 
 @Component({
   selector: 'app-root',
@@ -16,6 +17,15 @@ export class App implements OnInit {
 
   readonly auth = inject(AuthService);
   private readonly contact = inject(ContactService);
+  private readonly admin = inject(AdminService);
+
+  // Admin page: Contact page messages (only for ADMIN accounts)
+  isAdmin = computed(() => this.auth.user()?.role === 'ADMIN');
+  adminMessages = signal<ContactMessage[]>([]);
+  adminStatus = signal<MessageStatus>('open');
+  adminLoading = signal<boolean>(false);
+  adminError = signal<string | null>(null);
+  adminBusyId = signal<number | null>(null);
 
   // Contact page form fields and status
   contactName = '';
@@ -46,7 +56,7 @@ export class App implements OnInit {
   // Active displayed mode (hover preview takes precedence if hovering; else reverts to selectedMode)
   currentMode = computed(() => this.hoveredMode() ?? this.selectedMode());
 
-  // Navigation state: 'home' | 'about' | 'products' | 'solar-adviser' | 'contact'
+  // Navigation state: 'home' | 'about' | 'products' | 'solar-adviser' | 'contact' | 'admin'
   activeNav = signal<string>('home');
   mobileMenuOpen = signal<boolean>(false);
 
@@ -83,6 +93,61 @@ export class App implements OnInit {
     const user = this.auth.user();
     if (item === 'contact' && user && !this.contactName) {
       this.contactName = user.name;
+    }
+    if (item === 'admin') {
+      this.loadAdminMessages();
+    }
+  }
+
+  // Admin page: load the messages for the chosen tab (open / handled / all)
+  async loadAdminMessages(status: MessageStatus = this.adminStatus()) {
+    this.adminStatus.set(status);
+    if (!this.isAdmin()) {
+      return;
+    }
+    this.adminError.set(null);
+    this.adminLoading.set(true);
+    try {
+      this.adminMessages.set(await this.admin.list(status));
+    } catch (err) {
+      this.adminError.set(AuthService.messageFor(err));
+    } finally {
+      this.adminLoading.set(false);
+    }
+  }
+
+  // Admin page: mark a message as handled (replied to) or open again
+  async toggleHandled(msg: ContactMessage) {
+    this.adminError.set(null);
+    this.adminBusyId.set(msg.id);
+    try {
+      const updated = await this.admin.setHandled(msg.id, !msg.handledAt);
+      const status = this.adminStatus();
+      const stillShown = status === 'all' || (status === 'handled') === !!updated.handledAt;
+      this.adminMessages.update(list => stillShown
+        ? list.map(m => m.id === msg.id ? updated : m)
+        : list.filter(m => m.id !== msg.id));
+    } catch (err) {
+      this.adminError.set(AuthService.messageFor(err));
+    } finally {
+      this.adminBusyId.set(null);
+    }
+  }
+
+  // Admin page: delete a message for good (asks first)
+  async deleteMessage(msg: ContactMessage) {
+    if (!confirm(`Delete the message from ${msg.name}? This cannot be undone.`)) {
+      return;
+    }
+    this.adminError.set(null);
+    this.adminBusyId.set(msg.id);
+    try {
+      await this.admin.delete(msg.id);
+      this.adminMessages.update(list => list.filter(m => m.id !== msg.id));
+    } catch (err) {
+      this.adminError.set(AuthService.messageFor(err));
+    } finally {
+      this.adminBusyId.set(null);
     }
   }
 
@@ -173,6 +238,10 @@ export class App implements OnInit {
   async signOut() {
     this.mobileMenuOpen.set(false);
     await this.auth.logout();
+    this.adminMessages.set([]);
+    if (this.activeNav() === 'admin') {
+      this.activeNav.set('home');
+    }
   }
 }
 
