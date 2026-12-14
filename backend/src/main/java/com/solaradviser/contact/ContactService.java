@@ -4,12 +4,16 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
+import com.solaradviser.common.ApiException;
 import com.solaradviser.common.TooManyRequestsException;
 
 @Service
@@ -37,6 +41,61 @@ public class ContactService {
                         + "RETURNING id, created_at",
                 (rs, i) -> new Saved(rs.getLong("id"), rs.getTimestamp("created_at").toInstant()),
                 req.name().trim(), trimToNull(req.phone()), trimToNull(req.email()), req.message().trim(), userId);
+    }
+
+    /** A saved message as the admin page shows it. username is set when the sender was signed in. */
+    public record Message(long id, String name, String phone, String email, String message, String username,
+                          Instant createdAt, Instant handledAt) {}
+
+    public enum Status {
+        OPEN, HANDLED, ALL;
+
+        public static Status from(String value) {
+            try {
+                return Status.valueOf(value.trim().toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_STATUS", "status must be open, handled or all.");
+            }
+        }
+    }
+
+    private static final String SELECT_MESSAGE =
+            "SELECT m.id, m.name, m.phone, m.email, m.message, u.username, m.created_at, m.handled_at "
+                    + "FROM contact_messages m LEFT JOIN users u ON u.id = m.user_id ";
+
+    private static final RowMapper<Message> MESSAGE_MAPPER = (rs, i) -> new Message(
+            rs.getLong("id"), rs.getString("name"), rs.getString("phone"), rs.getString("email"),
+            rs.getString("message"), rs.getString("username"), rs.getTimestamp("created_at").toInstant(),
+            rs.getTimestamp("handled_at") == null ? null : rs.getTimestamp("handled_at").toInstant());
+
+    /** Newest first; at most 500 so the page stays fast. */
+    public List<Message> list(Status status) {
+        String where = switch (status) {
+            case OPEN -> "WHERE m.handled_at IS NULL ";
+            case HANDLED -> "WHERE m.handled_at IS NOT NULL ";
+            case ALL -> "";
+        };
+        return jdbc.query(SELECT_MESSAGE + where + "ORDER BY m.created_at DESC, m.id DESC LIMIT 500", MESSAGE_MAPPER);
+    }
+
+    public Message setHandled(long id, boolean handled) {
+        int changed = jdbc.update(
+                "UPDATE contact_messages SET handled_at = CASE WHEN ? THEN coalesce(handled_at, now()) END WHERE id = ?",
+                handled, id);
+        if (changed == 0) {
+            throw notFound();
+        }
+        return jdbc.queryForObject(SELECT_MESSAGE + "WHERE m.id = ?", MESSAGE_MAPPER, id);
+    }
+
+    public void delete(long id) {
+        if (jdbc.update("DELETE FROM contact_messages WHERE id = ?", id) == 0) {
+            throw notFound();
+        }
+    }
+
+    private static ApiException notFound() {
+        return new ApiException(HttpStatus.NOT_FOUND, "MESSAGE_NOT_FOUND", "This message does not exist (any more).");
     }
 
     private void checkRate(String clientIp) {
