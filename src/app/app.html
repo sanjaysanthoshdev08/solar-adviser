@@ -11,6 +11,8 @@
       <a class="nav-item" [class.active]="activeNav() === 'solar-adviser'" (click)="setActiveNav('solar-adviser')">Solar
         Adviser</a>
       <a class="nav-item" [class.active]="activeNav() === 'contact'" (click)="setActiveNav('contact')">Contact</a>
+      <a class="nav-item" *ngIf="isAdmin()" [class.active]="activeNav() === 'admin'"
+        (click)="setActiveNav('admin')">Admin</a>
     </nav>
 
     <!-- Desktop Auth Buttons (or the signed-in user) -->
@@ -37,6 +39,7 @@
     <a class="mobile-nav-item" (click)="setActiveNav('products')">Products</a>
     <a class="mobile-nav-item" (click)="setActiveNav('solar-adviser')">Solar Adviser</a>
     <a class="mobile-nav-item" (click)="setActiveNav('contact')">Contact</a>
+    <a class="mobile-nav-item" *ngIf="isAdmin()" (click)="setActiveNav('admin')">Admin</a>
     <div class="mobile-auth-divider"></div>
     <ng-container *ngIf="!auth.user()">
       <button class="mobile-btn-signin" (click)="openAuth('signin')">Sign In</button>
@@ -173,6 +176,74 @@
             {{ contactBusy() ? 'Sending…' : 'Send message' }}
           </button>
         </form>
+
+      </div>
+    </section>
+
+    <!-- 6. ADMIN PAGE: Contact page messages (ADMIN accounts only) -->
+    <section class="page-container admin-page" *ngIf="activeNav() === 'admin'">
+      <div class="admin-container">
+
+        <div class="admin-header">
+          <div>
+            <span class="section-tag">Admin</span>
+            <h2>Contact messages</h2>
+          </div>
+          <button type="button" class="admin-refresh" (click)="loadAdminMessages()" [disabled]="adminLoading()">
+            <span class="material-symbols-outlined">refresh</span> Refresh
+          </button>
+        </div>
+
+        <p class="admin-empty" *ngIf="!isAdmin()">This page is for admins only. Please sign in with an admin account.</p>
+
+        <ng-container *ngIf="isAdmin()">
+          <div class="admin-tabs" role="tablist">
+            <button type="button" role="tab" [class.active]="adminStatus() === 'open'"
+              [attr.aria-selected]="adminStatus() === 'open'" (click)="loadAdminMessages('open')">Open</button>
+            <button type="button" role="tab" [class.active]="adminStatus() === 'handled'"
+              [attr.aria-selected]="adminStatus() === 'handled'" (click)="loadAdminMessages('handled')">Handled</button>
+            <button type="button" role="tab" [class.active]="adminStatus() === 'all'"
+              [attr.aria-selected]="adminStatus() === 'all'" (click)="loadAdminMessages('all')">All</button>
+          </div>
+
+          <p class="form-error" *ngIf="adminError()" role="alert">{{ adminError() }}</p>
+          <p class="admin-empty" *ngIf="adminLoading()">Loading…</p>
+          <p class="admin-empty" *ngIf="!adminLoading() && !adminError() && adminMessages().length === 0">
+            {{ adminStatus() === 'open' ? 'No open messages. All done!' : 'No messages here.' }}
+          </p>
+
+          <ul class="admin-list" *ngIf="!adminLoading()">
+            <li class="admin-message" *ngFor="let m of adminMessages()" [class.handled]="m.handledAt">
+              <div class="admin-message-top">
+                <div>
+                  <strong>{{ m.name }}</strong>
+                  <span class="admin-account" *ngIf="m.username">&#64;{{ m.username }}</span>
+                </div>
+                <time [attr.datetime]="m.createdAt">{{ m.createdAt | date: 'd MMM y, h:mm a' }}</time>
+              </div>
+
+              <div class="admin-contacts">
+                <a *ngIf="m.phone" [href]="'tel:' + m.phone">
+                  <span class="material-symbols-outlined">call</span>{{ m.phone }}
+                </a>
+                <a *ngIf="m.email" [href]="'mailto:' + m.email">
+                  <span class="material-symbols-outlined">mail</span>{{ m.email }}
+                </a>
+              </div>
+
+              <p class="admin-text">{{ m.message }}</p>
+
+              <div class="admin-actions">
+                <span class="admin-badge" *ngIf="m.handledAt">Handled {{ m.handledAt | date: 'd MMM' }}</span>
+                <button type="button" class="admin-btn" (click)="toggleHandled(m)" [disabled]="adminBusyId() === m.id">
+                  {{ m.handledAt ? 'Mark as open' : 'Mark as handled' }}
+                </button>
+                <button type="button" class="admin-btn danger" (click)="deleteMessage(m)"
+                  [disabled]="adminBusyId() === m.id">Delete</button>
+              </div>
+            </li>
+          </ul>
+        </ng-container>
 
       </div>
     </section>
