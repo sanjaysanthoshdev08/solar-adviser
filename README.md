@@ -91,6 +91,21 @@ API, under `/api/v1/adviser` (open to everyone):
 | POST   | `/bills`   | Multipart `files` (1–6 PDF/JPG/PNG, 10 MB each): the numbers found on each bill |
 | POST   | `/advice`  | Confirmed bill numbers + answers → advice |
 
+## Products catalog
+
+The **Products** page lists home UPS / inverters, tubular and lithium batteries, solar panels, and on-grid, hybrid
+and off-grid solar inverters. Product names are plain descriptions without company names.
+
+- The starting list (31 standard sizes, no prices) comes from the `V5__products.sql` migration.
+- Admins manage it on **Admin → Products**: add, edit, hide/show and delete, and set prices.
+  An empty price shows "Ask for price".
+- The Solar Adviser shows **matching products** under each option (`ProductMatcher.java`). It picks the smallest
+  inverter that is big enough, plus panels and batteries, with lithium as an option. When every main product has a
+  price, it also shows the total. Hidden products are never matched.
+
+API: `GET /api/v1/products` (everyone, visible products only). For ADMIN accounts:
+`GET / POST /api/v1/admin/products` and `PUT / DELETE /api/v1/admin/products/{id}`.
+
 ## Admin page (reading contact messages)
 
 Admins see an **Admin** link in the navbar. It lists the Contact page messages (tabs: Open, Handled, All),
