@@ -1159,7 +1159,8 @@
 /* ===================================
    ADMIN PAGE (CONTACT MESSAGES)
    =================================== */
-.page-container.admin-page {
+.page-container.admin-page,
+.page-container.adviser-page {
   align-items: flex-start;
 }
 

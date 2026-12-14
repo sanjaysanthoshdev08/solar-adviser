@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from './auth.service';
 import { ContactService } from './contact.service';
 import { AdminService, ContactMessage, MessageStatus } from './admin.service';
+import { Adviser } from './adviser/adviser';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, Adviser],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
@@ -233,6 +234,16 @@ export class App implements OnInit {
   // "Send another message" after a successful send
   newContactMessage() {
     this.contactSent.set(false);
+  }
+
+  // Solar Adviser "Talk to an adviser": open the Contact page with the advice summary as the message
+  talkToAdviser(summary: string) {
+    this.contactMessage = summary;
+    this.contactSent.set(false);
+    this.setActiveNav('contact');
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0 });
+    }
   }
 
   async signOut() {

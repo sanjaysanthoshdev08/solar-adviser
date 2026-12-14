@@ -111,13 +111,9 @@
       </div>
     </section>
 
-    <!-- 4. SOLAR ADVISER PAGE VIEW (Blank) -->
+    <!-- 4. SOLAR ADVISER PAGE VIEW: bills -> check -> questions -> advice -->
     <section class="page-container adviser-page" *ngIf="activeNav() === 'solar-adviser'">
-      <div class="page-placeholder">
-        <span class="material-symbols-outlined placeholder-icon">solar_power</span>
-        <h2>Solar Adviser Page</h2>
-        <p>Ready for your Solar Adviser page content.</p>
-      </div>
+      <app-adviser (talkToAdviser)="talkToAdviser($event)"></app-adviser>
     </section>
 
     <!-- 5. CONTACT PAGE VIEW: message form, saved in the database -->
