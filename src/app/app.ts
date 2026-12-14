@@ -2,6 +2,7 @@ import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from './auth.service';
+import { ContactService } from './contact.service';
 
 @Component({
   selector: 'app-root',
@@ -14,6 +15,16 @@ export class App implements OnInit {
   title = 'Solar Adviser';
 
   readonly auth = inject(AuthService);
+  private readonly contact = inject(ContactService);
+
+  // Contact page form fields and status
+  contactName = '';
+  contactPhone = '';
+  contactEmail = '';
+  contactMessage = '';
+  contactBusy = signal<boolean>(false);
+  contactError = signal<string | null>(null);
+  contactSent = signal<boolean>(false);
 
   // Sign in / Sign up form fields and status
   authName = '';
@@ -68,6 +79,11 @@ export class App implements OnInit {
   setActiveNav(item: string) {
     this.activeNav.set(item);
     this.mobileMenuOpen.set(false);
+    // Signed in: fill in the name on the Contact form
+    const user = this.auth.user();
+    if (item === 'contact' && user && !this.contactName) {
+      this.contactName = user.name;
+    }
   }
 
   toggleMobileMenu() {
@@ -122,6 +138,36 @@ export class App implements OnInit {
   openHelp() {
     this.closeAuth();
     this.setActiveNav('contact');
+  }
+
+  // Sends the Contact page form to the backend
+  async submitContact() {
+    if (this.contactBusy()) {
+      return;
+    }
+    this.contactError.set(null);
+    this.contactBusy.set(true);
+    try {
+      await this.contact.send({
+        name: this.contactName,
+        phone: this.contactPhone,
+        email: this.contactEmail,
+        message: this.contactMessage,
+      });
+      this.contactSent.set(true);
+      this.contactPhone = '';
+      this.contactEmail = '';
+      this.contactMessage = '';
+    } catch (err) {
+      this.contactError.set(AuthService.messageFor(err));
+    } finally {
+      this.contactBusy.set(false);
+    }
+  }
+
+  // "Send another message" after a successful send
+  newContactMessage() {
+    this.contactSent.set(false);
   }
 
   async signOut() {
