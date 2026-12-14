@@ -1157,6 +1157,205 @@
 }
 
 /* ===================================
+   ADMIN PAGE (CONTACT MESSAGES)
+   =================================== */
+.page-container.admin-page {
+  align-items: flex-start;
+}
+
+.admin-container {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  .section-tag {
+    color: var(--primary);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    font-family: var(--font-heading);
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  .form-error {
+    margin: 0;
+    color: #ff8a8a;
+  }
+}
+
+.admin-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-refresh,
+.admin-btn,
+.admin-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-main);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  .material-symbols-outlined {
+    font-size: 18px;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+
+  button.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #06130b;
+  }
+}
+
+.admin-empty {
+  color: var(--text-muted);
+  padding: 32px;
+  text-align: center;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  margin: 0;
+}
+
+.admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-message {
+  background: rgba(18, 24, 38, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 4px solid var(--primary);
+  border-radius: 16px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &.handled {
+    border-left-color: rgba(255, 255, 255, 0.2);
+    opacity: 0.75;
+  }
+
+  .admin-message-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+
+    strong {
+      color: #ffffff;
+      font-size: 1.05rem;
+    }
+
+    time {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+  }
+
+  .admin-account {
+    margin-left: 8px;
+    color: var(--primary);
+    font-size: 0.85rem;
+  }
+
+  .admin-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.9rem;
+      overflow-wrap: anywhere;
+
+      .material-symbols-outlined {
+        font-size: 18px;
+        color: var(--primary);
+      }
+
+      &:hover {
+        color: var(--primary);
+      }
+    }
+  }
+
+  .admin-text {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .admin-badge {
+    margin-right: auto;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  .admin-btn.danger:hover:not(:disabled) {
+    border-color: #ff8a8a;
+    color: #ff8a8a;
+  }
+}
+
+/* ===================================
    FULL SCREEN AUTH PAGE (COMPACT MATCHING REFERENCE DESIGN)
    =================================== */
 .auth-screen-overlay {
