@@ -1,0 +1,274 @@
+<div class="adviser">
+
+  <header class="adviser-head">
+    <span class="section-tag">Solar Adviser</span>
+    <h2>Find the right inverter, UPS or solar system for your home</h2>
+    <p>Upload your KSEB bills, check the numbers, answer a few questions, and get advice with sizes and reasons.</p>
+  </header>
+
+  <!-- Progress -->
+  <ol class="adviser-steps">
+    <li *ngFor="let s of steps; let i = index" [class.active]="step() === s.key"
+      [class.done]="stepIndex(step()) > i">
+      <span class="step-num">{{ i + 1 }}</span><span class="step-label">{{ s.label }}</span>
+    </li>
+  </ol>
+
+  <p class="adviser-error" *ngIf="error()" role="alert">{{ error() }}</p>
+
+  <!-- STEP 1: UPLOAD -->
+  <div class="adviser-card" *ngIf="step() === 'upload'">
+    <h3>1. Upload your KSEB bills</h3>
+    <p class="muted">Upload your last 2–3 bills. <strong>Best result:</strong> the PDF bill from the KSEB app or
+      website. Photos (JPG, PNG) work too<span *ngIf="options() && !options()!.ocrAvailable"> once photo reading is
+        switched on; until then, please use PDFs or type the numbers</span>.</p>
+
+    <label class="drop-zone" [class.dragging]="dragging()" (dragover)="onDragOver($event)"
+      (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+      <span class="material-symbols-outlined">upload_file</span>
+      <span><strong>Choose files</strong> or drop them here</span>
+      <span class="muted small">PDF, JPG or PNG · up to {{ options()?.maxFiles ?? 6 }} bills · 10 MB each</span>
+      <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+        (change)="onFilesChosen($event)" />
+    </label>
+
+    <ul class="file-list" *ngIf="files().length">
+      <li *ngFor="let f of files(); let i = index">
+        <span class="material-symbols-outlined">{{ f.type === 'application/pdf' ? 'picture_as_pdf' : 'image' }}</span>
+        <span class="file-name">{{ f.name }}</span>
+        <span class="muted small">{{ (f.size / 1024) | number: '1.0-0' }} KB</span>
+        <button type="button" class="icon-btn" (click)="removeFile(i)" [attr.aria-label]="'Remove ' + f.name">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </li>
+    </ul>
+
+    <p class="privacy">
+      <span class="material-symbols-outlined">lock</span>
+      Your bills are read on our server only to give this advice. They are not saved, and we keep no copy.
+    </p>
+
+    <div class="actions">
+      <button type="button" class="btn-link" (click)="typeInstead()">I'll type the numbers instead</button>
+      <button type="button" class="btn-primary" (click)="readBills()" [disabled]="!files().length || busy()">
+        {{ busy() ? 'Reading your bills…' : 'Read my bills' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 2: CHECK -->
+  <div class="adviser-card" *ngIf="step() === 'check'">
+    <h3>2. Check the numbers</h3>
+    <p class="muted">Please compare with your bills and fix anything that is wrong. Correct numbers give correct
+      advice.</p>
+
+    <div class="bill-row" *ngFor="let row of billRows; let i = index">
+      <div class="bill-row-head">
+        <strong>{{ row.label }}</strong>
+        <span class="muted small" *ngIf="row.reading">· {{ row.reading.fileName }}</span>
+        <button type="button" class="icon-btn" *ngIf="billRows.length > 1" (click)="removeRow(i)"
+          [attr.aria-label]="'Remove ' + row.label">
+          <span class="material-symbols-outlined">delete</span>
+        </button>
+      </div>
+      <p class="reading-msg" *ngIf="row.reading" [class.warn]="row.reading.status !== 'read'">
+        <span class="material-symbols-outlined">{{ row.reading.status === 'read' ? 'check_circle' : 'info' }}</span>
+        {{ row.reading.message }}
+      </p>
+      <div class="fields">
+        <label><span>Units used <span class="muted small">(kWh)</span></span>
+          <input type="number" min="1" max="20000" [(ngModel)]="row.units" [name]="'units' + i" placeholder="e.g. 360" />
+        </label>
+        <label><span>Bill days <span class="muted small">(usually 60)</span></span>
+          <input type="number" min="7" max="120" [(ngModel)]="row.days" [name]="'days' + i" />
+        </label>
+        <label><span>Bill amount <span class="muted small">(₹, optional)</span></span>
+          <input type="number" min="0" [(ngModel)]="row.amount" [name]="'amount' + i" placeholder="e.g. 2500" />
+        </label>
+      </div>
+    </div>
+
+    <button type="button" class="btn-link add-row" (click)="addRow()">
+      <span class="material-symbols-outlined">add</span> Add another bill
+    </button>
+
+    <div class="fields extra">
+      <label><span>Connected load <span class="muted small">(kW, optional)</span></span>
+        <input type="number" min="0.1" max="100" step="0.1" [(ngModel)]="connectedLoadKw" name="load" placeholder="e.g. 3.5" />
+      </label>
+      <label><span>Phase <span class="muted small">(optional)</span></span>
+        <select [(ngModel)]="phase" name="phase">
+          <option [ngValue]="null">Not sure</option>
+          <option [ngValue]="1">Single phase</option>
+          <option [ngValue]="3">Three phase</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-link" (click)="goTo('upload')">Back</button>
+      <button type="button" class="btn-primary" (click)="toQuestions()">Numbers are correct</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: QUESTIONS -->
+  <div class="adviser-card" *ngIf="step() === 'questions'">
+    <h3>3. About your home</h3>
+
+    <div class="fields">
+      <label><span>Your district</span>
+        <select [(ngModel)]="district" name="district">
+          <option value="" disabled>Choose…</option>
+          <option *ngFor="let d of options()?.districts ?? []" [value]="d">{{ d }}</option>
+        </select>
+      </label>
+      <label><span>Power cuts per day <span class="muted small">(hours, average)</span></span>
+        <input type="number" min="0" max="24" step="0.5" [(ngModel)]="powerCutHours" name="cuts" [disabled]="noGrid" />
+      </label>
+    </div>
+    <label class="check">
+      <input type="checkbox" [(ngModel)]="noGrid" name="noGrid" />
+      There is no KSEB connection here, or power is off most of the day
+    </label>
+
+    <fieldset>
+      <legend>Do you have a shadow-free roof (or open space) for solar panels?</legend>
+      <div class="choice-row">
+        <label class="choice" [class.selected]="hasRoof === true">
+          <input type="radio" name="roof" [value]="true" [(ngModel)]="hasRoof" /> Yes
+        </label>
+        <label class="choice" [class.selected]="hasRoof === false">
+          <input type="radio" name="roof" [value]="false" [(ngModel)]="hasRoof" /> No / renting
+        </label>
+      </div>
+      <label *ngIf="hasRoof" class="inline-field"><span>Roof area <span class="muted small">(sq ft, optional)</span></span>
+        <input type="number" min="0" [(ngModel)]="roofAreaSqft" name="roofArea" placeholder="e.g. 300" />
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>What do you want most?</legend>
+      <div class="choice-row">
+        <label class="choice" [class.selected]="goal === 'backup'">
+          <input type="radio" name="goal" value="backup" [(ngModel)]="goal" /> Power during cuts
+        </label>
+        <label class="choice" [class.selected]="goal === 'save'">
+          <input type="radio" name="goal" value="save" [(ngModel)]="goal" /> A lower bill
+        </label>
+        <label class="choice" [class.selected]="goal === 'both'">
+          <input type="radio" name="goal" value="both" [(ngModel)]="goal" /> Both
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>What must keep working during a power cut?</legend>
+      <ul class="appliances">
+        <li *ngFor="let a of options()?.appliances ?? []" [class.on]="(counts[a.key] ?? 0) > 0">
+          <span class="appliance-name">{{ a.name }} <span class="muted small">{{ a.watts }} W</span></span>
+          <span class="counter">
+            <button type="button" (click)="changeCount(a.key, -1)" [attr.aria-label]="'Less ' + a.name">−</button>
+            <span class="count">{{ counts[a.key] ?? 0 }}</span>
+            <button type="button" (click)="changeCount(a.key, 1)" [attr.aria-label]="'More ' + a.name">+</button>
+          </span>
+        </li>
+      </ul>
+      <p class="muted small">Together: {{ backupWatts() }} W when all are on.</p>
+    </fieldset>
+
+    <div class="actions">
+      <button type="button" class="btn-link" (click)="goTo('check')">Back</button>
+      <button type="button" class="btn-primary" (click)="getAdvice()" [disabled]="busy()">
+        {{ busy() ? 'Working it out…' : 'Get my advice' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 4: ADVICE -->
+  <ng-container *ngIf="step() === 'advice' && advice() as a">
+
+    <div class="usage-grid">
+      <div class="stat"><span class="stat-value">{{ a.usage.monthlyUnits }}</span><span class="stat-label">units per
+          month (average)</span></div>
+      <div class="stat"><span class="stat-value">{{ a.usage.highestMonthlyUnits }}</span><span class="stat-label">units
+          in your highest month</span></div>
+      <div class="stat" *ngIf="a.usage.monthlyBill != null"><span class="stat-value">₹{{ a.usage.monthlyBill |
+          number }}</span><span class="stat-label">bill per month (₹{{ a.usage.costPerUnit }}/unit)</span></div>
+      <div class="stat"><span class="stat-value">{{ a.usage.sunHours }} h</span><span class="stat-label">full sun per
+          day in {{ a.usage.district }}</span></div>
+    </div>
+
+    <ng-template #recBody let-r>
+      <div class="rec-head">
+        <span class="material-symbols-outlined rec-icon">{{ icon(r.type) }}</span>
+        <div>
+          <h3>{{ r.title }}</h3>
+          <p class="muted">{{ r.summary }}</p>
+        </div>
+      </div>
+
+      <div class="spec-grid" *ngIf="r.solar || r.backup">
+        <div class="spec" *ngIf="r.solar">
+          <h4><span class="material-symbols-outlined">solar_power</span> Solar panels</h4>
+          <dl>
+            <dt>Size</dt><dd>{{ r.solar.kw }} kW</dd>
+            <dt>Panels</dt><dd>about {{ r.solar.panels }} × {{ r.solar.panelWatts }} W</dd>
+            <dt>Roof needed</dt><dd>about {{ r.solar.roofAreaSqft }} sq ft</dd>
+            <dt>Makes</dt><dd>about {{ r.solar.monthlyUnits }} units / month</dd>
+            <dt>Covers</dt><dd>about {{ r.solar.coveragePercent }}% of your use</dd>
+            <ng-container *ngIf="r.solar.monthlySavings != null">
+              <dt>Saves</dt><dd>about ₹{{ r.solar.monthlySavings | number }} / month</dd>
+            </ng-container>
+          </dl>
+        </div>
+        <div class="spec" *ngIf="r.backup">
+          <h4><span class="material-symbols-outlined">battery_charging_full</span> Inverter and batteries</h4>
+          <dl>
+            <dt>Inverter</dt><dd>{{ r.backup.inverterVa | number }} VA, {{ r.backup.systemVolts }} V</dd>
+            <dt>Load</dt><dd>{{ r.backup.loadWatts | number }} W (starting peak {{ r.backup.startWatts | number }} W)</dd>
+            <dt>Backup</dt><dd>{{ r.backup.hours }} h · {{ r.backup.backupWh | number }} Wh</dd>
+            <ng-container *ngIf="r.backup.leadAcidBatteries > 0">
+              <dt>Batteries</dt><dd>{{ r.backup.leadAcidBatteries }} × {{ r.backup.leadAcidAh }} Ah tubular</dd>
+              <dt>or lithium</dt><dd>{{ r.backup.lithiumKwh }} kWh</dd>
+            </ng-container>
+          </dl>
+        </div>
+      </div>
+
+      <ul class="reasons">
+        <li *ngFor="let reason of r.reasons">{{ reason }}</li>
+      </ul>
+
+      <p class="subsidy" *ngIf="r.subsidy">
+        <span class="material-symbols-outlined">savings</span>
+        <span><strong>Subsidy: up to ₹{{ r.subsidy.amount | number }}.</strong> {{ r.subsidy.note }}</span>
+      </p>
+    </ng-template>
+
+    <div class="adviser-card rec main-rec">
+      <span class="badge">Our advice for you</span>
+      <ng-container *ngTemplateOutlet="recBody; context: { $implicit: a.main }"></ng-container>
+    </div>
+
+    <div class="alt-list" *ngIf="a.alternatives.length">
+      <h3 class="alt-title">Other options</h3>
+      <div class="adviser-card rec" *ngFor="let alt of a.alternatives">
+        <ng-container *ngTemplateOutlet="recBody; context: { $implicit: alt }"></ng-container>
+      </div>
+    </div>
+
+    <div class="adviser-card notes">
+      <h4>How we worked this out</h4>
+      <ul>
+        <li *ngFor="let n of a.notes">{{ n }}</li>
+      </ul>
+    </div>
+
+    <div class="actions final">
+      <button type="button" class="btn-link" (click)="goTo('questions')">Change answers</button>
+      <button type="button" class="btn-link" (click)="startOver()">Start over</button>
+      <button type="button" class="btn-primary" (click)="contactAboutAdvice()">Talk to an adviser</button>
+    </div>
+  </ng-container>
+
+</div>
